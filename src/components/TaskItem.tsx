@@ -19,9 +19,9 @@ interface TaskItemProps {
 }
 
 const STATUS_STYLES: Record<TaskStatus, string> = {
-  "To do": "bg-[#F5F1E8] text-[#142B4A] border-[#142B4A]/15",
-  Doing: "bg-[#D6B879]/30 text-[#142B4A] border-[#D6B879]",
-  Done: "bg-[#142B4A] text-white border-[#142B4A]",
+  "To do": "bg-slate-100 text-[#0F1D2E] border-slate-200",
+  Doing: "bg-teal-50 text-[#16797B] border-teal-200",
+  Done: "bg-[#0F1D2E] text-white border-[#0F1D2E]",
 };
 
 function formatDate(dateString: string): string {
@@ -75,11 +75,11 @@ export function TaskItem({
 
   if (isEditing) {
     return (
-      <li className="rounded-lg border border-[#D6B879] bg-white p-3">
+      <li className="rounded-lg border border-[#16797B] bg-white p-3">
         <form onSubmit={handleSave} className="space-y-2">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
             <div className="sm:col-span-6">
-              <label className="mb-1 block text-xs font-medium text-[#142B4A]/80">
+              <label className="mb-1 block text-xs font-medium text-slate-600">
                 Title
               </label>
               <input
@@ -89,12 +89,12 @@ export function TaskItem({
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 disabled={isBusy}
-                className="w-full rounded-md border border-[#142B4A]/20 px-2.5 py-1.5 text-sm text-[#142B4A] focus:border-[#142B4A] focus:outline-none disabled:bg-[#F5F1E8]"
+                className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-[#0F1D2E] focus:border-[#16797B] focus:outline-none disabled:bg-slate-100"
               />
             </div>
 
             <div className="sm:col-span-3">
-              <label className="mb-1 block text-xs font-medium text-[#142B4A]/80">
+              <label className="mb-1 block text-xs font-medium text-slate-600">
                 Due date
               </label>
               <input
@@ -103,19 +103,19 @@ export function TaskItem({
                 value={editDueDate}
                 onChange={(e) => setEditDueDate(e.target.value)}
                 disabled={isBusy}
-                className="w-full rounded-md border border-[#142B4A]/20 px-2.5 py-1.5 text-sm text-[#142B4A] focus:border-[#142B4A] focus:outline-none disabled:bg-[#F5F1E8]"
+                className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-[#0F1D2E] focus:border-[#16797B] focus:outline-none disabled:bg-slate-100"
               />
             </div>
 
             <div className="sm:col-span-3">
-              <label className="mb-1 block text-xs font-medium text-[#142B4A]/80">
+              <label className="mb-1 block text-xs font-medium text-slate-600">
                 Status
               </label>
               <select
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value as TaskStatus)}
                 disabled={isBusy}
-                className="w-full rounded-md border border-[#142B4A]/20 bg-white px-2 py-1.5 text-sm text-[#142B4A] focus:border-[#142B4A] focus:outline-none disabled:bg-[#F5F1E8]"
+                className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-[#0F1D2E] focus:border-[#16797B] focus:outline-none disabled:bg-slate-100"
               >
                 {TASK_STATUSES.map((option) => (
                   <option key={option} value={option}>
@@ -131,14 +131,14 @@ export function TaskItem({
               type="button"
               onClick={() => setIsEditing(false)}
               disabled={isBusy}
-              className="rounded-md border border-[#142B4A]/20 bg-white px-2.5 py-1 text-xs font-medium text-[#142B4A] hover:bg-[#F5F1E8] disabled:opacity-50"
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-[#0F1D2E] hover:bg-slate-50 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isBusy || !editTitle.trim() || !editDueDate}
-              className="rounded-md bg-[#142B4A] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#142B4A]/90 disabled:bg-[#142B4A]/35"
+              className="rounded-md bg-[#16797B] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#116568] disabled:bg-slate-300"
             >
               {isBusy ? "Saving..." : "Save"}
             </button>
@@ -149,7 +149,7 @@ export function TaskItem({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-[#142B4A]/15 bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-2.5">
         <input
           type="checkbox"
@@ -157,17 +157,17 @@ export function TaskItem({
           onChange={() => onToggleComplete(task)}
           disabled={!permissions.canComplete || isBusy}
           aria-label={`Mark "${task.title}" as ${isDone ? "To do" : "Done"}`}
-          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#142B4A]/30 accent-[#142B4A] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#16797B] disabled:cursor-not-allowed disabled:opacity-50"
         />
         <div className="min-w-0">
           <p
             className={`break-words text-sm font-medium ${
-              isDone ? "text-[#142B4A]/45 line-through" : "text-[#142B4A]"
+              isDone ? "text-slate-400 line-through" : "text-[#0F1D2E]"
             }`}
           >
             {task.title}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#142B4A]/65">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span>Due {formatDate(task.dueDate)}</span>
             <span
               className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[task.status]}`}
@@ -184,7 +184,7 @@ export function TaskItem({
             type="button"
             onClick={startEditing}
             disabled={isBusy}
-            className="rounded-md border border-[#142B4A]/20 px-2.5 py-1 text-xs font-medium text-[#142B4A] hover:bg-[#F5F1E8] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-[#0F1D2E] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Edit
           </button>
@@ -198,7 +198,7 @@ export function TaskItem({
                 ? "Delete task"
                 : "Members cannot delete tasks"
             }
-            className="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-[#142B4A]/15 disabled:text-[#142B4A]/35 disabled:hover:bg-transparent"
+            className="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-transparent"
           >
             Delete
           </button>
