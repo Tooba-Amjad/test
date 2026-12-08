@@ -41,13 +41,13 @@ export function TaskForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+      className="rounded-lg border border-[#142B4A]/15 bg-white p-3"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
         <div className="sm:col-span-5">
           <label
             htmlFor="task-title"
-            className="mb-1 block text-xs font-medium text-slate-600"
+            className="mb-1 block text-xs font-medium text-[#142B4A]/80"
           >
             Task title
           </label>
@@ -60,14 +60,14 @@ export function TaskForm({
             onChange={(e) => onTitleChange(e.target.value)}
             disabled={disabled || isSubmitting}
             placeholder="What needs to be done?"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+            className="w-full rounded-md border border-[#142B4A]/20 bg-white px-2.5 py-1.5 text-sm text-[#142B4A] placeholder:text-[#142B4A]/40 focus:border-[#142B4A] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F5F1E8] disabled:text-[#142B4A]/40"
           />
         </div>
 
         <div className="sm:col-span-3">
           <label
             htmlFor="task-due-date"
-            className="mb-1 block text-xs font-medium text-slate-600"
+            className="mb-1 block text-xs font-medium text-[#142B4A]/80"
           >
             Due date
           </label>
@@ -78,14 +78,14 @@ export function TaskForm({
             value={dueDate}
             onChange={(e) => onDueDateChange(e.target.value)}
             disabled={disabled || isSubmitting}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+            className="w-full rounded-md border border-[#142B4A]/20 bg-white px-2.5 py-1.5 text-sm text-[#142B4A] focus:border-[#142B4A] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F5F1E8] disabled:text-[#142B4A]/40"
           />
         </div>
 
         <div className="sm:col-span-2">
           <label
             htmlFor="task-status"
-            className="mb-1 block text-xs font-medium text-slate-600"
+            className="mb-1 block text-xs font-medium text-[#142B4A]/80"
           >
             Status
           </label>
@@ -94,7 +94,7 @@ export function TaskForm({
             value={status}
             onChange={(e) => onStatusChange(e.target.value as TaskStatus)}
             disabled={disabled || isSubmitting}
-            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+            className="w-full rounded-md border border-[#142B4A]/20 bg-white px-2 py-1.5 text-sm text-[#142B4A] focus:border-[#142B4A] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F5F1E8] disabled:text-[#142B4A]/40"
           >
             {TASK_STATUSES.map((option) => (
               <option key={option} value={option}>
@@ -108,7 +108,7 @@ export function TaskForm({
           <button
             type="submit"
             disabled={disabled || isSubmitting || !title.trim() || !dueDate}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="w-full rounded-md bg-[#142B4A] px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[#142B4A]/90 disabled:cursor-not-allowed disabled:bg-[#142B4A]/35"
           >
             {isSubmitting ? "Adding..." : "Add task"}
           </button>

@@ -276,14 +276,14 @@ export function TeamPlanner() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto w-full max-w-3xl px-4 py-4 sm:px-5 sm:py-6">
       {/* Header & Space Switch */}
-      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-semibold tracking-tight text-[#142B4A]">
             Team Planner
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="text-xs text-[#142B4A]/70">
             {space === "personal"
               ? "Personal space — private to you"
               : "Team space — shared workspace"}
@@ -293,7 +293,7 @@ export function TeamPlanner() {
         <div
           role="tablist"
           aria-label="Workspace switch"
-          className="inline-flex w-full rounded-xl border border-slate-200 bg-slate-100 p-1 sm:w-auto"
+          className="inline-flex w-full rounded-lg border border-[#142B4A]/15 bg-white p-1 sm:w-auto"
         >
           {(["personal", "team"] as const).map((tab) => {
             const active = space === tab;
@@ -304,10 +304,10 @@ export function TeamPlanner() {
                 type="button"
                 aria-selected={active}
                 onClick={() => handleSpaceSwitch(tab)}
-                className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors sm:flex-none ${
+                className={`flex-1 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors sm:flex-none ${
                   active
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#142B4A] text-white"
+                    : "text-[#142B4A]/70 hover:text-[#142B4A]"
                 }`}
               >
                 {tab === "personal" ? "Personal" : "Team"}
@@ -321,23 +321,23 @@ export function TeamPlanner() {
       {space === "team" && (
         <section
           aria-label="Team role selector"
-          className="mb-4 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+          className="mb-3 flex flex-col gap-2 rounded-lg border border-[#142B4A]/15 bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#142B4A]/65">
                 Test Role
               </span>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+              <span className="rounded-full border border-[#D6B879] bg-[#F5F1E8] px-2 py-0.5 text-xs font-medium text-[#142B4A]">
                 {role}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[#142B4A]/70">
               {ROLE_DESCRIPTIONS[role]}
             </p>
           </div>
 
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+          <div className="inline-flex rounded-md border border-[#142B4A]/15 bg-[#F5F1E8] p-0.5">
             {TEAM_ROLES.map((option) => {
               const selected = role === option;
               return (
@@ -345,10 +345,10 @@ export function TeamPlanner() {
                   key={option}
                   type="button"
                   onClick={() => handleRoleChange(option)}
-                  className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:flex-none ${
+                  className={`flex-1 rounded px-2.5 py-1 text-xs font-medium transition-colors sm:flex-none ${
                     selected
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#142B4A] text-white"
+                      : "text-[#142B4A]/75 hover:text-[#142B4A]"
                   }`}
                 >
                   {option}
@@ -360,21 +360,21 @@ export function TeamPlanner() {
       )}
 
       {/* Space Count & Status */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="font-medium text-slate-700">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="font-medium text-[#142B4A]">
           {space === "personal" ? "Personal" : "Team"} Tasks
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {isMutating && (
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-[#142B4A]/70">
               Syncing...
             </span>
           )}
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
               isAtLimit
-                ? "bg-amber-100 text-amber-800"
-                : "bg-slate-200/70 text-slate-700"
+                ? "border-[#D6B879] bg-[#D6B879]/30 text-[#142B4A]"
+                : "border-[#142B4A]/15 bg-white text-[#142B4A]"
             }`}
           >
             {tasks.length} / {MAX_TASKS_PER_SPACE} tasks
@@ -386,13 +386,13 @@ export function TeamPlanner() {
       {(showUpgradeNotice || isAtLimit) && (
         <div
           role="status"
-          className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-3 flex flex-col gap-2 rounded-lg border border-[#D6B879] bg-[#D6B879]/25 px-3.5 py-2.5 text-sm text-[#142B4A] sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <p className="font-medium">
               Task limit reached ({MAX_TASKS_PER_SPACE}/{MAX_TASKS_PER_SPACE})
             </p>
-            <p className="mt-0.5 text-xs text-amber-800">
+            <p className="text-xs text-[#142B4A]/80">
               {upgradeClicked
                 ? "Pro plan unlocks unlimited tasks in Personal and Team spaces."
                 : "Upgrade to Pro to add a 6th task and unlock unlimited planning."}
@@ -401,7 +401,7 @@ export function TeamPlanner() {
           <button
             type="button"
             onClick={() => setUpgradeClicked(true)}
-            className="shrink-0 rounded-lg bg-amber-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-800"
+            className="shrink-0 rounded-md bg-[#142B4A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#142B4A]/90"
           >
             {upgradeClicked ? "Upgrade requested" : "Upgrade"}
           </button>
@@ -409,7 +409,7 @@ export function TeamPlanner() {
       )}
 
       {/* Add Task Form or Guest View-Only Banner */}
-      <section className="mb-5">
+      <section className="mb-3">
         {permissions.canAdd ? (
           <TaskForm
             title={title}
@@ -423,9 +423,9 @@ export function TeamPlanner() {
             onSubmit={handleCreateTask}
           />
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-xs">
+          <div className="rounded-lg border border-[#142B4A]/15 bg-white px-3.5 py-2.5 text-sm text-[#142B4A]/80">
             You are viewing the Team space as a{" "}
-            <span className="font-medium text-slate-900">Guest</span>. Switch
+            <span className="font-medium text-[#142B4A]">Guest</span>. Switch
             the role to <span className="font-medium">Member</span> or{" "}
             <span className="font-medium">Owner</span> to add or modify tasks.
           </div>
@@ -436,22 +436,22 @@ export function TeamPlanner() {
       {failedAction && (
         <div
           role="alert"
-          className="mb-5 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-3 flex flex-col gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between"
         >
           <p>{failedAction.message}</p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => void failedAction.retry()}
               disabled={isLoading || isMutating}
-              className="rounded-lg bg-rose-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-rose-800 disabled:opacity-50"
+              className="rounded-md bg-[#142B4A] px-3 py-1 text-xs font-medium text-white hover:bg-[#142B4A]/90 disabled:opacity-50"
             >
               Retry
             </button>
             <button
               type="button"
               onClick={() => setFailedAction(null)}
-              className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+              className="rounded-md border border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
             >
               Dismiss
             </button>
@@ -463,20 +463,20 @@ export function TeamPlanner() {
       {isLoading ? (
         <div
           aria-live="polite"
-          className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xs"
+          className="rounded-lg border border-[#142B4A]/15 bg-white p-5 text-center"
         >
-          <div className="mx-auto mb-3 h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900" />
-          <p className="text-sm font-medium text-slate-700">
+          <div className="mx-auto mb-2 h-5 w-5 animate-spin rounded-full border-2 border-[#D6B879] border-t-[#142B4A]" />
+          <p className="text-sm font-medium text-[#142B4A]">
             Loading {space === "personal" ? "Personal" : "Team"} tasks...
           </p>
         </div>
       ) : tasks.length === 0 ? (
         failedAction?.source === "fetch" ? null : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-            <p className="text-sm font-medium text-slate-800">
+          <div className="rounded-lg border border-dashed border-[#D6B879] bg-white p-5 text-center">
+            <p className="text-sm font-medium text-[#142B4A]">
               No tasks in {space === "personal" ? "Personal" : "Team"} yet
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[#142B4A]/70">
               {permissions.canAdd
                 ? "Use the form above to add your first task."
                 : "Switch role to Member or Owner to create tasks."}
@@ -484,7 +484,7 @@ export function TeamPlanner() {
           </div>
         )
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2">
           {tasks.map((task) => (
             <TaskItem
               key={task.id}
