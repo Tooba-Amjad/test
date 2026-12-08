@@ -409,8 +409,8 @@ export function TeamPlanner() {
             </h2>
             <p className="text-xs text-[#142B4A]/65">
               {space === "personal"
-                ? "Private space — tasks stay separate from Team"
-                : `Shared space — viewing as ${role}`}
+                ? "Private space. Tasks stay separate from Team."
+                : `Shared space. Viewing as ${role}.`}
             </p>
           </div>
 
