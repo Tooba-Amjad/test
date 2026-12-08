@@ -38,9 +38,9 @@ function getTodayDateString(): string {
 }
 
 const ROLE_DESCRIPTIONS: Record<TeamRole, string> = {
-  Owner: "Full access: add, edit, complete, and delete tasks.",
-  Member: "Can add, edit, and complete tasks. Cannot delete.",
-  Guest: "View only: cannot add, edit, complete, or delete.",
+  Owner: "Can add, edit, complete, and delete.",
+  Member: "Can add, edit, and complete. Cannot delete.",
+  Guest: "View only.",
 };
 
 export function TeamPlanner() {
@@ -147,13 +147,6 @@ export function TeamPlanner() {
 
   const permissions = getPermissions(space, role);
   const isAtLimit = tasks.length >= MAX_TASKS_PER_SPACE;
-  const todoCount = tasks.filter((t) => t.status === "To do").length;
-  const doingCount = tasks.filter((t) => t.status === "Doing").length;
-  const doneCount = tasks.filter((t) => t.status === "Done").length;
-  const usagePercent = Math.min(
-    100,
-    Math.round((tasks.length / MAX_TASKS_PER_SPACE) * 100)
-  );
 
   async function handleCreateTask(input: TaskInput) {
     if (!permissions.canAdd) return;
@@ -283,209 +276,119 @@ export function TeamPlanner() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#F8E9CC] text-[#2E3529] md:flex-row">
+    <div className="flex min-h-screen w-full flex-col bg-[#F5F1E8] text-[#142B4A] md:flex-row">
       {/* Sidebar */}
-      <aside className="flex w-full shrink-0 flex-col justify-between bg-[#626E58] p-4 text-white md:w-64">
-        <div className="space-y-4">
-          {/* Brand */}
-          <div className="flex items-center gap-2.5 border-b border-white/20 pb-3">
-            <span className="inline-block h-3 w-3 rounded-xs bg-[#F8E9CC]" />
-            <div>
-              <h1 className="text-base font-semibold tracking-tight text-white">
-                Team Planner
-              </h1>
-              <p className="text-[11px] text-white/75">Workspace Dashboard</p>
-            </div>
-          </div>
+      <aside className="w-full shrink-0 space-y-4 bg-[#142B4A] p-4 text-white md:w-56">
+        <h1 className="border-b border-white/15 pb-3 text-base font-semibold tracking-tight text-white">
+          Team Planner
+        </h1>
 
-          {/* Space Switch */}
-          <div>
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/70">
-              Spaces
+        <div>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60">
+            Spaces
+          </p>
+          <div
+            role="tablist"
+            aria-label="Workspace switch"
+            className="grid grid-cols-2 gap-1.5 md:grid-cols-1"
+          >
+            {(["personal", "team"] as const).map((tab) => {
+              const active = space === tab;
+              return (
+                <button
+                  key={tab}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => handleSpaceSwitch(tab)}
+                  className={`rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-[#D6B879] text-[#142B4A]"
+                      : "bg-white/5 text-white/85 hover:bg-white/10"
+                  }`}
+                >
+                  {tab === "personal" ? "Personal" : "Team"}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {space === "team" && (
+          <section aria-label="Team role selector">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60">
+              Role
             </p>
-            <div
-              role="tablist"
-              aria-label="Workspace switch"
-              className="grid grid-cols-2 gap-1.5 md:grid-cols-1"
-            >
-              {(["personal", "team"] as const).map((tab) => {
-                const active = space === tab;
+            <div className="grid grid-cols-3 gap-1">
+              {TEAM_ROLES.map((option) => {
+                const selected = role === option;
                 return (
                   <button
-                    key={tab}
-                    role="tab"
+                    key={option}
                     type="button"
-                    aria-selected={active}
-                    onClick={() => handleSpaceSwitch(tab)}
-                    className={`flex items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-[#F8E9CC] text-[#2E3529]"
-                        : "bg-white/10 text-white/90 hover:bg-white/15"
+                    onClick={() => handleRoleChange(option)}
+                    className={`rounded px-2 py-1.5 text-xs font-medium transition-colors ${
+                      selected
+                        ? "bg-white text-[#142B4A]"
+                        : "bg-white/10 text-white/85 hover:bg-white/20"
                     }`}
                   >
-                    <span>{tab === "personal" ? "Personal" : "Team"}</span>
-                    <span
-                      className={`text-xs ${
-                        active ? "text-[#626E58]" : "text-white/65"
-                      }`}
-                    >
-                      {tab === "personal" ? "Private" : "Shared"}
-                    </span>
+                    {option}
                   </button>
                 );
               })}
             </div>
-          </div>
-
-          {/* Team Role Selector */}
-          {space === "team" && (
-            <section
-              aria-label="Team role selector"
-              className="rounded-md border border-white/20 bg-white/10 p-3"
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
-                  Team Role
-                </span>
-                <span className="rounded bg-[#A28162] px-1.5 py-0.5 text-[11px] font-medium text-white">
-                  {role}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-1">
-                {TEAM_ROLES.map((option) => {
-                  const selected = role === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => handleRoleChange(option)}
-                      className={`rounded px-2 py-1.5 text-xs font-medium transition-colors ${
-                        selected
-                          ? "bg-[#F8E9CC] text-[#2E3529]"
-                          : "bg-white/10 text-white/90 hover:bg-white/20"
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-[11px] leading-snug text-white/80">
-                {ROLE_DESCRIPTIONS[role]}
-              </p>
-            </section>
-          )}
-        </div>
-
-        {/* Sidebar Plan Usage */}
-        <div className="mt-4 rounded-md border border-white/20 bg-white/10 p-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-white/90">Space Limit</span>
-            <span className="font-semibold text-[#F8E9CC]">
-              {tasks.length} / {MAX_TASKS_PER_SPACE}
-            </span>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
-            <div
-              className="h-full bg-[#F8E9CC] transition-all"
-              style={{ width: `${usagePercent}%` }}
-            />
-          </div>
-          <p className="mt-2 text-[11px] text-white/75">
-            {isAtLimit
-              ? "Limit reached. Upgrade for unlimited tasks."
-              : `${MAX_TASKS_PER_SPACE - tasks.length} task slots remaining.`}
-          </p>
-        </div>
+            <p className="mt-1.5 text-[11px] text-white/70">
+              {ROLE_DESCRIPTIONS[role]}
+            </p>
+          </section>
+        )}
       </aside>
 
       {/* Main Dashboard Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#626E58]/20 bg-white px-4 py-3 sm:px-6">
-          <div>
-            <h2 className="text-lg font-semibold text-[#2E3529]">
-              {space === "personal" ? "Personal Tasks" : "Team Tasks"}
-            </h2>
-            <p className="text-xs text-[#626E58]">
-              {space === "personal"
-                ? "Private space. Tasks stay separate from Team."
-                : `Shared space. Viewing as ${role}.`}
-            </p>
-          </div>
+        <header className="flex items-center justify-between gap-2 border-b border-[#142B4A]/12 bg-white px-4 py-3 sm:px-5">
+          <h2 className="text-base font-semibold text-[#142B4A]">
+            {space === "personal" ? "Personal Tasks" : "Team Tasks"}
+          </h2>
 
           <div className="flex items-center gap-2">
             {isMutating && (
-              <span className="text-xs font-medium text-[#626E58]">
-                Syncing...
+              <span className="text-xs font-medium text-[#142B4A]/70">
+                Saving...
               </span>
             )}
             <span
               className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                 isAtLimit
-                  ? "border-[#A28162] bg-[#A28162]/20 text-[#2E3529]"
-                  : "border-[#626E58]/25 bg-[#F8E9CC] text-[#2E3529]"
+                  ? "border-[#D6B879] bg-[#D6B879]/30 text-[#142B4A]"
+                  : "border-[#142B4A]/15 bg-[#F5F1E8] text-[#142B4A]"
               }`}
             >
-              {tasks.length} / {MAX_TASKS_PER_SPACE} tasks
+              {tasks.length} / {MAX_TASKS_PER_SPACE}
             </span>
           </div>
         </header>
 
-        {/* Dashboard Content */}
-        <main className="flex-1 space-y-3 p-4 sm:p-6">
-          {/* Summary Metrics Row */}
-          <section
-            aria-label="Task summary"
-            className="grid grid-cols-3 gap-2.5"
-          >
-            <div className="rounded-lg border border-[#626E58]/20 bg-white px-3.5 py-2.5">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[#626E58]">
-                To do
-              </p>
-              <p className="mt-0.5 text-lg font-semibold text-[#2E3529]">
-                {todoCount}
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#A28162] bg-white px-3.5 py-2.5">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[#A28162]">
-                Doing
-              </p>
-              <p className="mt-0.5 text-lg font-semibold text-[#2E3529]">
-                {doingCount}
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#626E58]/35 bg-white px-3.5 py-2.5">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[#626E58]">
-                Done
-              </p>
-              <p className="mt-0.5 text-lg font-semibold text-[#2E3529]">
-                {doneCount}
-              </p>
-            </div>
-          </section>
-
+        <main className="flex-1 space-y-3 p-4 sm:p-5">
           {/* Upgrade Message on 5/5 or 6th Task Attempt */}
           {(showUpgradeNotice || isAtLimit) && (
             <div
               role="status"
-              className="flex flex-col gap-2 rounded-lg border border-[#A28162] bg-[#A28162]/20 px-3.5 py-2.5 text-sm text-[#2E3529] sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-lg border border-[#D6B879] bg-[#D6B879]/25 px-3.5 py-2.5 text-sm text-[#142B4A] sm:flex-row sm:items-center sm:justify-between"
             >
-              <div>
-                <p className="font-medium">
-                  Task limit reached ({MAX_TASKS_PER_SPACE}/
-                  {MAX_TASKS_PER_SPACE})
-                </p>
-                <p className="text-xs text-[#2E3529]/80">
-                  {upgradeClicked
-                    ? "Pro plan unlocks unlimited tasks in Personal and Team spaces."
-                    : "Upgrade to Pro to add a 6th task and unlock unlimited planning."}
-                </p>
-              </div>
+              <p className="text-xs sm:text-sm">
+                <span className="font-medium">
+                  Limit reached ({MAX_TASKS_PER_SPACE}/{MAX_TASKS_PER_SPACE}).
+                </span>{" "}
+                {upgradeClicked
+                  ? "Pro unlocks unlimited tasks."
+                  : "Upgrade to add a 6th task."}
+              </p>
               <button
                 type="button"
                 onClick={() => setUpgradeClicked(true)}
-                className="shrink-0 rounded-md bg-[#626E58] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#525d49]"
+                className="shrink-0 rounded-md bg-[#142B4A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#142B4A]/90"
               >
                 {upgradeClicked ? "Upgrade requested" : "Upgrade"}
               </button>
@@ -493,30 +396,24 @@ export function TeamPlanner() {
           )}
 
           {/* Add Task Form or Guest View-Only Banner */}
-          <section>
-            {permissions.canAdd ? (
-              <TaskForm
-                title={title}
-                dueDate={dueDate}
-                status={status}
-                disabled={isLoading}
-                isSubmitting={isMutating}
-                onTitleChange={setTitle}
-                onDueDateChange={setDueDate}
-                onStatusChange={setStatus}
-                onSubmit={handleCreateTask}
-              />
-            ) : (
-              <div className="rounded-lg border border-[#626E58]/20 bg-white px-3.5 py-2.5 text-sm text-[#2E3529]/80">
-                You are viewing the Team space as a{" "}
-                <span className="font-medium text-[#2E3529]">Guest</span>.
-                Switch the role in the sidebar to{" "}
-                <span className="font-medium">Member</span> or{" "}
-                <span className="font-medium">Owner</span> to add or modify
-                tasks.
-              </div>
-            )}
-          </section>
+          {permissions.canAdd ? (
+            <TaskForm
+              title={title}
+              dueDate={dueDate}
+              status={status}
+              disabled={isLoading}
+              isSubmitting={isMutating}
+              onTitleChange={setTitle}
+              onDueDateChange={setDueDate}
+              onStatusChange={setStatus}
+              onSubmit={handleCreateTask}
+            />
+          ) : (
+            <div className="rounded-lg border border-[#142B4A]/15 bg-white px-3.5 py-2.5 text-sm text-[#142B4A]/80">
+              Guest mode (view only). Switch role to Member or Owner to make
+              changes.
+            </div>
+          )}
 
           {/* Error Banner with Retry */}
           {failedAction && (
@@ -525,23 +422,14 @@ export function TeamPlanner() {
               className="flex flex-col gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between"
             >
               <p>{failedAction.message}</p>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => void failedAction.retry()}
-                  disabled={isLoading || isMutating}
-                  className="rounded-md bg-[#626E58] px-3 py-1 text-xs font-medium text-white hover:bg-[#525d49] disabled:opacity-50"
-                >
-                  Retry
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFailedAction(null)}
-                  className="rounded-md border border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
-                >
-                  Dismiss
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => void failedAction.retry()}
+                disabled={isLoading || isMutating}
+                className="shrink-0 rounded-md bg-[#142B4A] px-3 py-1 text-xs font-medium text-white hover:bg-[#142B4A]/90 disabled:opacity-50"
+              >
+                Retry
+              </button>
             </div>
           )}
 
@@ -549,22 +437,22 @@ export function TeamPlanner() {
           {isLoading ? (
             <div
               aria-live="polite"
-              className="rounded-lg border border-[#626E58]/20 bg-white p-6 text-center"
+              className="rounded-lg border border-[#142B4A]/15 bg-white p-6 text-center"
             >
-              <div className="mx-auto mb-2 h-5 w-5 animate-spin rounded-full border-2 border-[#A28162]/40 border-t-[#626E58]" />
-              <p className="text-sm font-medium text-[#2E3529]">
-                Loading {space === "personal" ? "Personal" : "Team"} tasks...
+              <div className="mx-auto mb-2 h-5 w-5 animate-spin rounded-full border-2 border-[#D6B879] border-t-[#142B4A]" />
+              <p className="text-sm font-medium text-[#142B4A]">
+                Loading tasks...
               </p>
             </div>
           ) : tasks.length === 0 ? (
             failedAction?.source === "fetch" ? null : (
-              <div className="rounded-lg border border-dashed border-[#A28162] bg-white p-6 text-center">
-                <p className="text-sm font-medium text-[#2E3529]">
-                  No tasks in {space === "personal" ? "Personal" : "Team"} yet
+              <div className="rounded-lg border border-dashed border-[#D6B879] bg-white p-6 text-center">
+                <p className="text-sm font-medium text-[#142B4A]">
+                  No tasks yet
                 </p>
-                <p className="mt-0.5 text-xs text-[#626E58]">
+                <p className="mt-0.5 text-xs text-[#142B4A]/70">
                   {permissions.canAdd
-                    ? "Use the form above to add your first task."
+                    ? "Add a task above to get started."
                     : "Switch role to Member or Owner to create tasks."}
                 </p>
               </div>
