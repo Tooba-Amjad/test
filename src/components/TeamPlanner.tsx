@@ -52,6 +52,7 @@ export function TeamPlanner() {
   const [failedAction, setFailedAction] = useState<FailedAction | null>(null);
   const [showUpgradeNotice, setShowUpgradeNotice] = useState<boolean>(false);
   const [upgradeClicked, setUpgradeClicked] = useState<boolean>(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
 
   // Controlled form state so failed creates keep user input intact for Retry.
   const [title, setTitle] = useState("");
@@ -131,28 +132,61 @@ export function TeamPlanner() {
     };
   }, [loadSpaceTasks]);
 
+  useEffect(() => {
+    if (!isAddModalOpen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !isMutating) {
+        setIsAddModalOpen(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isAddModalOpen, isMutating]);
+
   function handleSpaceSwitch(nextSpace: SpaceId) {
     if (nextSpace === space) return;
     setSpace(nextSpace);
     savePreferences(nextSpace, role);
     setShowUpgradeNotice(false);
     setUpgradeClicked(false);
+    setIsAddModalOpen(false);
     void loadSpaceTasks(nextSpace);
   }
 
   function handleRoleChange(nextRole: TeamRole) {
     setRole(nextRole);
     savePreferences(space, nextRole);
+    if (nextRole === "Guest") {
+      setIsAddModalOpen(false);
+    }
   }
 
   const permissions = getPermissions(space, role);
   const isAtLimit = tasks.length >= MAX_TASKS_PER_SPACE;
+
+  function openAddModal() {
+    if (!permissions.canAdd || isLoading) return;
+    if (tasks.length >= MAX_TASKS_PER_SPACE) {
+      setShowUpgradeNotice(true);
+      return;
+    }
+    setFailedAction(null);
+    setDueDate((prev) => prev || getTodayDateString());
+    setIsAddModalOpen(true);
+  }
+
+  function closeAddModal() {
+    if (isMutating) return;
+    setIsAddModalOpen(false);
+    setFailedAction(null);
+  }
 
   async function handleCreateTask(input: TaskInput) {
     if (!permissions.canAdd) return;
 
     if (tasks.length >= MAX_TASKS_PER_SPACE) {
       setShowUpgradeNotice(true);
+      setIsAddModalOpen(false);
       return;
     }
 
@@ -167,11 +201,13 @@ export function TeamPlanner() {
         setTitle("");
         setDueDate(getTodayDateString());
         setStatus("To do");
+        setIsAddModalOpen(false);
         setShowUpgradeNotice(updated.length >= MAX_TASKS_PER_SPACE);
       }
     } catch (err) {
       if (err instanceof TaskLimitError) {
         setShowUpgradeNotice(true);
+        setIsAddModalOpen(false);
       } else {
         const message =
           err instanceof Error ? err.message : "Failed to add task.";
@@ -301,11 +337,10 @@ export function TeamPlanner() {
                   type="button"
                   aria-selected={active}
                   onClick={() => handleSpaceSwitch(tab)}
-                  className={`rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-white text-[#0F1D2E]"
-                      : "bg-[#1B2B40] text-slate-200 hover:bg-[#243750]"
-                  }`}
+                  className={`rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${active
+                    ? "bg-white text-[#0F1D2E]"
+                    : "bg-[#1B2B40] text-slate-200 hover:bg-[#243750]"
+                    }`}
                 >
                   {tab === "personal" ? "Personal" : "Team"}
                 </button>
@@ -327,11 +362,10 @@ export function TeamPlanner() {
                     key={option}
                     type="button"
                     onClick={() => handleRoleChange(option)}
-                    className={`rounded px-2 py-1.5 text-xs font-medium transition-colors ${
-                      selected
-                        ? "bg-white text-[#0F1D2E]"
-                        : "bg-[#1B2B40] text-slate-200 hover:bg-[#243750]"
-                    }`}
+                    className={`rounded px-2 py-1.5 text-xs font-medium transition-colors ${selected
+                      ? "bg-white text-[#0F1D2E]"
+                      : "bg-[#1B2B40] text-slate-200 hover:bg-[#243750]"
+                      }`}
                   >
                     {option}
                   </button>
@@ -347,27 +381,36 @@ export function TeamPlanner() {
 
       {/* Main Dashboard Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:px-5">
-          <h2 className="text-base font-semibold text-[#0F1D2E]">
-            {space === "personal" ? "Personal Tasks" : "Team Tasks"}
-          </h2>
-
-          <div className="flex items-center gap-2">
-            {isMutating && (
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:px-5">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-base font-semibold text-[#0F1D2E]">
+              {space === "personal" ? "Personal Tasks" : "Team Tasks"}
+            </h2>
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${isAtLimit
+                ? "border-amber-300 bg-amber-50 text-amber-900"
+                : "border-slate-200 bg-[#F8FAFC] text-[#0F1D2E]"
+                }`}
+            >
+              {tasks.length} / {MAX_TASKS_PER_SPACE}
+            </span>
+            {isMutating && !isAddModalOpen && (
               <span className="text-xs font-medium text-slate-500">
                 Saving...
               </span>
             )}
-            <span
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                isAtLimit
-                  ? "border-amber-300 bg-amber-50 text-amber-900"
-                  : "border-slate-200 bg-[#F8FAFC] text-[#0F1D2E]"
-              }`}
-            >
-              {tasks.length} / {MAX_TASKS_PER_SPACE}
-            </span>
           </div>
+
+          {permissions.canAdd && (
+            <button
+              type="button"
+              onClick={openAddModal}
+              disabled={isLoading || isMutating}
+              className="rounded-md bg-[#16797B] px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[#116568] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Add task
+            </button>
+          )}
         </header>
 
         <main className="flex-1 space-y-3 p-4 sm:p-5">
@@ -395,28 +438,16 @@ export function TeamPlanner() {
             </div>
           )}
 
-          {/* Add Task Form or Guest View-Only Banner */}
-          {permissions.canAdd ? (
-            <TaskForm
-              title={title}
-              dueDate={dueDate}
-              status={status}
-              disabled={isLoading}
-              isSubmitting={isMutating}
-              onTitleChange={setTitle}
-              onDueDateChange={setDueDate}
-              onStatusChange={setStatus}
-              onSubmit={handleCreateTask}
-            />
-          ) : (
+          {/* Guest View-Only Notice */}
+          {!permissions.canAdd && (
             <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-600">
               Guest mode (view only). Switch role to Member or Owner to make
               changes.
             </div>
           )}
 
-          {/* Error Banner with Retry */}
-          {failedAction && (
+          {/* Error Banner with Retry (for main-screen fetch/edit/delete errors) */}
+          {failedAction && !isAddModalOpen && (
             <div
               role="alert"
               className="flex flex-col gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between"
@@ -446,15 +477,24 @@ export function TeamPlanner() {
             </div>
           ) : tasks.length === 0 ? (
             failedAction?.source === "fetch" ? null : (
-              <div className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center">
+              <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
                 <p className="text-sm font-medium text-[#0F1D2E]">
                   No tasks yet
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {permissions.canAdd
-                    ? "Add a task above to get started."
+                    ? "Add your first task to start planning this space."
                     : "Switch role to Member or Owner to create tasks."}
                 </p>
+                {permissions.canAdd && (
+                  <button
+                    type="button"
+                    onClick={openAddModal}
+                    className="mt-4 rounded-md bg-[#16797B] px-4 py-2 text-sm font-medium text-white hover:bg-[#116568]"
+                  >
+                    Add task
+                  </button>
+                )}
               </div>
             )
           ) : (
@@ -474,6 +514,71 @@ export function TeamPlanner() {
           )}
         </main>
       </div>
+
+      {/* Add Task Popup Modal */}
+      {isAddModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-task-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              closeAddModal();
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1D2E]/50 p-4"
+        >
+          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-lg">
+            <div className="mb-3 flex items-center justify-between">
+              <h3
+                id="add-task-modal-title"
+                className="text-base font-semibold text-[#0F1D2E]"
+              >
+                Add task
+              </h3>
+              <button
+                type="button"
+                onClick={closeAddModal}
+                disabled={isMutating}
+                aria-label="Close popup"
+                className="rounded px-2 py-0.5 text-sm text-slate-500 hover:bg-slate-100 hover:text-[#0F1D2E] disabled:opacity-50"
+              >
+                ✕
+              </button>
+            </div>
+
+            {failedAction && (
+              <div
+                role="alert"
+                className="mb-3 flex items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900"
+              >
+                <p>{failedAction.message}</p>
+                <button
+                  type="button"
+                  onClick={() => void failedAction.retry()}
+                  disabled={isMutating}
+                  className="shrink-0 rounded bg-[#16797B] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#116568] disabled:opacity-50"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            <TaskForm
+              title={title}
+              dueDate={dueDate}
+              status={status}
+              disabled={isLoading}
+              isSubmitting={isMutating}
+              onTitleChange={setTitle}
+              onDueDateChange={setDueDate}
+              onStatusChange={setStatus}
+              onCancel={closeAddModal}
+              onSubmit={handleCreateTask}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
